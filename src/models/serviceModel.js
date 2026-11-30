@@ -68,3 +68,14 @@ export const getUserServiceRequests = async (userId) => {
   const result = await db.query(sql, [userId]);
   return result.rows;
 };
+
+export const getAllServiceRequests = async () => {
+  const sql = `
+    SELECT sr.*, u.first_name, u.last_name, u.email
+    FROM service_requests sr
+    JOIN users u ON sr.user_id = u.user_id
+    ORDER BY sr.created_at DESC;
+  `;
+  const res = await db.query(sql);
+  return res.rows;
+};
