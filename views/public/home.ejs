@@ -1,0 +1,28 @@
+<section class="hero">
+  <h1>Find Your Next Reliable Ride</h1>
+  <p>Inspected pre-owned trucks, SUVs, vans, and sedans backed by certified service.</p>
+  <a href="/inventory" class="btn">Browse Full Inventory</a>
+</section>
+
+<h2>Browse by Category</h2>
+<div class="grid">
+  <% categories.forEach(cat => { %>
+    <a href="/inventory?category=<%= cat.category_id %>" class="card">
+      <h3><%= cat.name %></h3>
+      <p><%= cat.description %></p>
+    </a>
+  <% }) %>
+</div>
+
+<h2>Featured Vehicles</h2>
+<div class="grid">
+  <% featuredVehicles.forEach(v => { %>
+    <div class="card vehicle-card">
+      <img src="<%= v.primary_image || 'https://placehold.co' %>" alt="<%= v.make %>">
+      <h3><%= v.year %> <%= v.make %> <%= v.model %></h3>
+      <p class="price">$<%= Number(v.price).toLocaleString() %></p>
+      <p><%= Number(v.mileage).toLocaleString() %> miles • <%= v.category_name || 'Vehicle' %></p>
+      <a href="/vehicles/<%= v.vehicle_id %>" class="btn">View Details</a>
+    </div>
+  <% }) %>
+</div>
