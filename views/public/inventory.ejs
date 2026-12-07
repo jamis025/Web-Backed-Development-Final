@@ -1,0 +1,32 @@
+<h1>Vehicle Inventory</h1>
+
+<form action="/inventory" method="GET" class="filter-bar card">
+  <select name="category">
+    <option value="">All Categories</option>
+    <% categories.forEach(cat => { %>
+      <option value="<%= cat.category_id %>" <%= filters.category == cat.category_id ? 'selected' : '' %>>
+        <%= cat.name %>
+      </option>
+    <% }) %>
+  </select>
+
+  <input type="number" name="maxPrice" placeholder="Max Price ($)" value="<%= filters.maxPrice || '' %>">
+  <input type="text" name="search" placeholder="Search Make or Model..." value="<%= filters.search || '' %>">
+  <button type="submit" class="btn">Filter</button>
+  <a href="/inventory" class="btn btn-secondary">Reset</a>
+</form>
+
+<div class="grid">
+  <% if (vehicles.length === 0) { %>
+    <p>No vehicles match your search criteria.</p>
+  <% } %>
+  <% vehicles.forEach(v => { %>
+    <div class="card vehicle-card">
+      <img src="<%= v.primary_image || 'https://placehold.co' %>" alt="<%= v.make %>">
+      <h3><%= v.year %> <%= v.make %> <%= v.model %></h3>
+      <p class="price">$<%= Number(v.price).toLocaleString() %></p>
+      <p><%= Number(v.mileage).toLocaleString() %> mi • <%= v.transmission %> • <%= v.color %></p>
+      <a href="/vehicles/<%= v.vehicle_id %>" class="btn">View Details</a>
+    </div>
+  <% }) %>
+</div>
