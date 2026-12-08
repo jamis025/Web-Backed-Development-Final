@@ -1,0 +1,71 @@
+<div class="card">
+  <a href="/inventory">&larr; Back to Inventory</a>
+  <h1><%= vehicle.year %> <%= vehicle.make %> <%= vehicle.model %></h1>
+  <p class="price">$<%= Number(vehicle.price).toLocaleString() %></p>
+
+  <div class="gallery">
+    <% if (vehicle.images.length > 0) { %>
+      <% vehicle.images.forEach(img => { %>
+        <img src="<%= img.image_url %>" alt="<%= vehicle.model %>" class="detail-img">
+      <% }) %>
+    <% } else { %>
+      <img src="https://placehold.co" alt="No image" class="detail-img">
+    <% } %>
+  </div>
+
+  <h3>Specifications</h3>
+  <ul>
+    <li><strong>Category:</strong> <%= vehicle.category_name || 'Uncategorized' %></li>
+    <li><strong>Mileage:</strong> <%= Number(vehicle.mileage).toLocaleString() %> miles</li>
+    <li><strong>Color:</strong> <%= vehicle.color %></li>
+    <li><strong>Transmission:</strong> <%= vehicle.transmission %></li>
+    <li><strong>Status:</strong> <%= vehicle.is_available ? 'Available' : 'Sold / Pending' %></li>
+  </ul>
+  <p><%= vehicle.description %></p>
+</div>
+
+<div class="card">
+  <h2>Customer Reviews (<%= reviews.length %>)</h2>
+
+  <% if (currentUser) { %>
+    <form action="/account/reviews" method="POST" class="review-form">
+      <input type="hidden" name="vehicleId" value="<%= vehicle.vehicle_id %>">
+      <label>Rating (1-5)</label>
+      <select name="rating" required>
+        <option value="5">5 - Excellent</option>
+        <option value="4">4 - Good</option>
+        <option value="3">3 - Average</option>
+        <option value="2">2 - Fair</option>
+        <option value="1">1 - Poor</option>
+      </select>
+      <label>Your Review</label>
+      <textarea name="comment" rows="3" required></textarea>
+      <button type="submit" class="btn">Submit Review</button>
+    </form>
+  <% } else { %>
+    <p><a href="/auth/login">Log in</a> to leave a review on this vehicle.</p>
+  <% } %>
+
+  <% reviews.forEach(r => { %>
+    <div class="review-item">
+      <strong><%= r.first_name %> <%= r.last_name %></strong> — Rating: <%= r.rating %>/5
+      <p><%= r.comment %></p>
+
+      <% if (currentUser && currentUser.user_id === r.user_id) { %>
+        <details>
+          <summary>Edit Review</summary>
+          <form action="/account/reviews/<%= r.review_id %>/edit" method="POST">
+            <input type="hidden" name="vehicleId" value="<%= vehicle.vehicle_id %>">
+            <input type="number" name="rating" min="1" max="5" value="<%= r.rating %>" required>
+            <textarea name="comment" required><%= r.comment %></textarea>
+            <button type="submit" class="btn">Save</button>
+          </form>
+        </details>
+        <form action="/account/reviews/<%= r.review_id %>/delete" method="POST" style="display:inline;">
+          <input type="hidden" name="vehicleId" value="<%= vehicle.vehicle_id %>">
+          <button type="submit" class="btn btn-danger">Delete</button>
+        </form>
+      <% } %>
+    </div>
+  <% }) %>
+</div>
