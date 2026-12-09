@@ -1,0 +1,19 @@
+<div class="card form-card">
+  <h1>Contact Us</h1>
+  <p>Have a question about a vehicle or financing? Send us a message.</p>
+  <form action="/contact" method="POST">
+    <label>Your Name</label>
+    <input type="text" name="senderName" required>
+
+    <label>Email Address</label>
+    <input type="email" name="senderEmail" required>
+
+    <label>Subject</label>
+    <input type="text" name="subject" required>
+
+    <label>Message</label>
+    <textarea name="message" rows="5" required></textarea>
+
+    <button type="submit" class="btn">Send Message</button>
+  </form>
+</div>
