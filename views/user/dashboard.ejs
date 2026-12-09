@@ -1,0 +1,50 @@
+<h1>Welcome, <%= currentUser.first_name %></h1>
+
+<div class="card">
+  <h2>Schedule Vehicle Service</h2>
+  <form action="/account/services" method="POST">
+    <label>Your Vehicle (Year, Make, Model)</label>
+    <input type="text" name="vehicleInfo" placeholder="e.g., 2019 Ford F-150" required>
+
+    <label>Service Needed</label>
+    <select name="serviceType" required>
+      <option value="Oil Change">Oil Change</option>
+      <option value="Multi-Point Inspection">Multi-Point Inspection</option>
+      <option value="Brake Service">Brake Service</option>
+      <option value="Tire Rotation & Alignment">Tire Rotation & Alignment</option>
+      <option value="Engine Diagnostics">Engine Diagnostics</option>
+    </select>
+
+    <label>Notes for Mechanic</label>
+    <textarea name="customerNotes" rows="3"></textarea>
+
+    <button type="submit" class="btn">Submit Service Request</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>My Service Request History</h2>
+  <% if (serviceRequests.length === 0) { %>
+    <p>You have not submitted any service requests yet.</p>
+  <% } %>
+
+  <% serviceRequests.forEach(req => { %>
+    <div class="service-box">
+      <h3><%= req.vehicle_info %> — <%= req.service_type %></h3>
+      <span class="badge badge-<%= req.status.toLowerCase().replace(' ', '-') %>"><%= req.status %></span>
+      <p><strong>Your Notes:</strong> <%= req.customer_notes || 'None' %></p>
+      <% if (req.employee_notes) { %>
+        <p><strong>Technician Notes:</strong> <%= req.employee_notes %></p>
+      <% } %>
+
+      <h4>Status Timeline</h4>
+      <ul>
+        <% req.history.forEach(h => { %>
+          <li>
+            <strong><%= h.status %></strong> (<%= new Date(h.changed_at).toLocaleString() %>): <%= h.note %>
+          </li>
+        <% }) %>
+      </ul>
+    </div>
+  <% }) %>
+</div>
