@@ -1,0 +1,172 @@
+<h1>Staff Dashboard (<%= currentUser.role.toUpperCase() %>)</h1>
+
+<!-- 1. SERVICE REQUESTS (Employees + Owners) -->
+<section class="card">
+  <h2>Manage Service Requests</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Customer</th>
+        <th>Vehicle & Service</th>
+        <th>Current Status</th>
+        <th>Update Workflow</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% serviceRequests.forEach(sr => { %>
+        <tr>
+          <td><%= sr.first_name %> <%= sr.last_name %><br><small><%= sr.email %></small></td>
+          <td><strong><%= sr.vehicle_info %></strong><br><%= sr.service_type %><br><small>Customer: <%= sr.customer_notes %></small></td>
+          <td><span class="badge"><%= sr.status %></span></td>
+          <td>
+            <form action="/admin/services/<%= sr.request_id %>/status" method="POST">
+              <select name="status">
+                <option value="Submitted" <%= sr.status === 'Submitted' ? 'selected' : '' %>>Submitted</option>
+                <option value="In Progress" <%= sr.status === 'In Progress' ? 'selected' : '' %>>In Progress</option>
+                <option value="Completed" <%= sr.status === 'Completed' ? 'selected' : '' %>>Completed</option>
+              </select>
+              <input type="text" name="employeeNotes" placeholder="Tech notes..." value="<%= sr.employee_notes || '' %>">
+              <button type="submit" class="btn">Update</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</section>
+
+<!-- 2. INVENTORY MANAGEMENT -->
+<section class="card">
+  <h2>Manage Inventory</h2>
+
+  <% if (currentUser.role === 'owner') { %>
+    <details class="mb-1">
+      <summary class="btn">+ Add New Vehicle (Owner Only)</summary>
+      <form action="/admin/vehicles/add" method="POST" class="mt-1">
+        <select name="categoryId">
+          <% categories.forEach(c => { %>
+            <option value="<%= c.category_id %>"><%= c.name %></option>
+          <% }) %>
+        </select>
+        <input type="text" name="make" placeholder="Make" required>
+        <input type="text" name="model" placeholder="Model" required>
+        <input type="number" name="year" placeholder="Year" required>
+        <input type="number" step="0.01" name="price" placeholder="Price" required>
+        <input type="number" name="mileage" placeholder="Mileage" required>
+        <input type="text" name="color" placeholder="Color" required>
+        <input type="text" name="transmission" placeholder="Transmission" required>
+        <input type="url" name="imageUrl" placeholder="Primary Image URL">
+        <textarea name="description" placeholder="Description" required></textarea>
+        <label><input type="checkbox" name="isFeatured" value="true"> Featured on Home Page</label>
+        <button type="submit" class="btn">Create Vehicle</button>
+      </form>
+    </details>
+  <% } %>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Vehicle</th>
+        <th>Edit Price / Description / Availability</th>
+        <% if (currentUser.role === 'owner') { %><th>Delete</th><% } %>
+      </tr>
+    </thead>
+    <tbody>
+      <% vehicles.forEach(v => { %>
+        <tr>
+          <td><strong><%= v.year %> <%= v.make %> <%= v.model %></strong><br><small><%= v.category_name %></small></td>
+          <td>
+            <form action="/admin/vehicles/<%= v.vehicle_id %>/edit" method="POST">
+              <input type="number" step="0.01" name="price" value="<%= v.price %>" required>
+              <input type="text" name="description" value="<%= v.description %>" required>
+              <label><input type="checkbox" name="isAvailable" <%= v.is_available ? 'checked' : '' %>> Available</label>
+              <button type="submit" class="btn">Save</button>
+            </form>
+          </td>
+          <% if (currentUser.role === 'owner') { %>
+            <td>
+              <form action="/admin/vehicles/<%= v.vehicle_id %>/delete" method="POST">
+                <button type="submit" class="btn btn-danger">Delete</button>
+              </form>
+            </td>
+          <% } %>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</section>
+
+<!-- 3. OWNER ONLY: CATEGORIES & USER ROLES -->
+<% if (currentUser.role === 'owner') { %>
+  <section class="card">
+    <h2>Manage Categories (Owner Only)</h2>
+    <form action="/admin/categories/add" method="POST" class="inline-form">
+      <input type="text" name="name" placeholder="Category Name" required>
+      <input type="text" name="description" placeholder="Description">
+      <button type="submit" class="btn">Add Category</button>
+    </form>
+    <ul>
+      <% categories.forEach(c => { %>
+        <li>
+          <strong><%= c.name %></strong> — <%= c.description %>
+          <form action="/admin/categories/<%= c.category_id %>/delete" method="POST" style="display:inline;">
+            <button type="submit" class="btn btn-danger">Delete</button>
+          </form>
+        </li>
+      <% }) %>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Manage User Roles (Owner Only)</h2>
+    <table>
+      <thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead>
+      <tbody>
+        <% users.forEach(u => { %>
+          <tr>
+            <td><%= u.first_name %> <%= u.last_name %></td>
+            <td><%= u.email %></td>
+            <td>
+              <form action="/admin/users/<%= u.user_id %>/role" method="POST">
+                <select name="role">
+                  <option value="user" <%= u.role === 'user' ? 'selected' : '' %>>User</option>
+                  <option value="employee" <%= u.role === 'employee' ? 'selected' : '' %>>Employee</option>
+                  <option value="owner" <%= u.role === 'owner' ? 'selected' : '' %>>Owner</option>
+                </select>
+                <button type="submit" class="btn">Update Role</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+<% } %>
+
+<!-- 4. REVIEW MODERATION & CONTACT MESSAGES -->
+<section class="card">
+  <h2>Moderate Reviews</h2>
+  <% reviews.forEach(r => { %>
+    <div class="review-item">
+      <strong><%= r.first_name %></strong> on <em><%= r.year %> <%= r.make %> <%= r.model %></em> (<%= r.rating %>/5):
+      <p><%= r.comment %></p>
+      <form action="/admin/reviews/<%= r.review_id %>/delete" method="POST">
+        <button type="submit" class="btn btn-danger">Delete Inappropriate Review</button>
+      </form>
+    </div>
+  <% }) %>
+</section>
+
+<section class="card">
+  <h2>Contact Form Submissions</h2>
+  <% messages.forEach(m => { %>
+    <div class="review-item">
+      <strong><%= m.subject %></strong> from <%= m.sender_name %> (<%= m.sender_email %>) —
+      <span><%= m.is_resolved ? 'Resolved' : 'Open' %></span>
+      <p><%= m.message %></p>
+      <form action="/admin/messages/<%= m.message_id %>/toggle" method="POST">
+        <button type="submit" class="btn"><%= m.is_resolved ? 'Reopen' : 'Mark Resolved' %></button>
+      </form>
+    </div>
+  <% }) %>
+</section>
