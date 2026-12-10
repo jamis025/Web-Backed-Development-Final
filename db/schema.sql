@@ -55,7 +55,7 @@ CREATE TABLE vehicle_images (
 -- Reviews
 CREATE TABLE reviews (
     review_id SERIAL PRIMARY KEY,
-    user_id INT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     vehicle_id INT NOT NULL REFERENCES vehicles(vehicle_id) ON DELETE CASCADE,
     rating INT NOT NULL CHECK (rating BETWEEN 1 AND 5),
     comment TEXT NOT NULL,
@@ -76,7 +76,7 @@ CREATE TABLE service_status_history (
     request_id INT NOT NULL REFERENCES service_requests(request_id) ON DELETE CASCADE,
     status VARCHAR(30) NOT NULL,
     note TEXT,
-    changed_by INT REFERENCES users(user_id) ON DELETE SET NULL,
+    changed_by INT REFERENCES users(id) ON DELETE SET NULL,
     changed_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
