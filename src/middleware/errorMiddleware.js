@@ -8,9 +8,7 @@ export const globalErrorHandler = (err, req, res, next) => {
   const statusCode = err.status || 500;
   const isProd = process.env.NODE_ENV === 'production';
 
-  if (!isProd) {
-    console.error(err.stack);
-  }
+  console.error('Application error:', err);
 
   res.status(statusCode).render('error', {
     title: `Error ${statusCode}`,
