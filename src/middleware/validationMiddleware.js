@@ -33,3 +33,20 @@ export const handleValidationErrors = (redirectFallback) => (req, res, next) => 
   }
   next();
 };
+export const validateRegistration = [
+  ...registerRules,
+  handleValidationErrors('/auth/register')
+];
+
+export const validateLogin = [
+  body('email')
+    .trim()
+    .isEmail()
+    .withMessage('Valid email is required.'),
+
+  body('password')
+    .notEmpty()
+    .withMessage('Password is required.'),
+
+  handleValidationErrors('/auth/login')
+];
