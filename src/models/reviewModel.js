@@ -1,3 +1,4 @@
+import db from '../config/db.js';
 export const getAllReviewsAdmin = async () => {
   const sql = `
     SELECT r.*, u.first_name, u.last_name, v.year, v.make, v.model
