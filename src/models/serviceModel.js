@@ -5,7 +5,7 @@ export const createServiceRequest = async ({ userId, vehicleInfo, serviceType, c
   try {
     await client.query('BEGIN');
     const reqRes = await client.query(
-      `INSERT INTO service_requests (user_id, vehicle_info, service_type, customer_notes, status)
+      `INSERT INTO service_requests (u.id, vehicle_info, service_type, customer_notes, status)
        VALUES ($1, $2, $3, $4, 'Submitted') RETURNING *;`,
       [userId, vehicleInfo, serviceType, customerNotes]
     );
@@ -71,7 +71,7 @@ export const getUserServiceRequests = async (userId) => {
 
 export const getAllServiceRequests = async () => {
   const sql = `
-    SELECT sr.*, u.first_name, u.last_name, u.email
+    SELECT sr.*, u.name, u.email
     FROM service_requests sr
     JOIN users u ON sr.user_id = u.user_id
     ORDER BY sr.created_at DESC;
