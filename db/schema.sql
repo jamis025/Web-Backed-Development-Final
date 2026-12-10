@@ -10,8 +10,8 @@ DROP TABLE IF EXISTS "session" CASCADE;
 
 -- Users Table
 CREATE TABLE users (
-    user_id SERIAL PRIMARY KEY,
-    username VARCHAR(50) UNIQUE NOT NULL,
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
     email VARCHAR(100) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     role VARCHAR(20) NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'employee', 'owner')),
@@ -40,6 +40,8 @@ CREATE TABLE vehicles (
     is_featured BOOLEAN DEFAULT FALSE,
     status VARCHAR(20) NOT NULL DEFAULT 'Available' CHECK (status IN ('Available', 'Pending', 'Sold')),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    is_available BOOLEAN NOT NULL DEFAULT TRUE,
+    color VARCHAR(50),
 );
 
 -- Vehicle Images
@@ -63,16 +65,9 @@ CREATE TABLE reviews (
 
 -- Service Requests 
 CREATE TABLE service_requests (
-    request_id SERIAL PRIMARY KEY,
-    user_id INT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
-    vehicle_info VARCHAR(150) NOT NULL,
-    service_type VARCHAR(100) NOT NULL,
-    customer_notes TEXT,
-    staff_notes TEXT,
-    current_status VARCHAR(30) NOT NULL DEFAULT 'Submitted' 
-        CHECK (current_status IN ('Submitted', 'In Progress', 'Completed')),
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    status VARCHAR(30) NOT NULL DEFAULT 'Submitted'
+  CHECK (status IN ('Submitted', 'In Progress', 'Completed')),
+employee_notes TEXT,
 );
 
 -- Service Request Status History 
@@ -101,6 +96,6 @@ CREATE TABLE "session" (
   "sid" varchar NOT NULL COLLATE "default",
   "sess" json NOT NULL,
   "expire" timestamp(6) NOT NULL
-) WITH (OIDS=FALSE);
+);
 ALTER TABLE "session" ADD CONSTRAINT "session_pkey" PRIMARY KEY ("sid") NOT DEFERRABLE INITIALLY IMMEDIATE;
 CREATE INDEX "IDX_session_expire" ON "session" ("expire");
