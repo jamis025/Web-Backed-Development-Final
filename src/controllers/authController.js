@@ -1,5 +1,5 @@
 import bcrypt from 'bcrypt';
-import pool from '../../db/index.js'; // Adjust path to your PostgreSQL connection/model
+import db from '../config/db.js'; // Adjust path to your PostgreSQL connection/model
 
 // GET /register
 export const getRegisterPage = (req, res) => {
@@ -16,7 +16,7 @@ export const postRegister = async (req, res, next) => {
 
   try {
     // 1. Check if email already exists
-    const existingUser = await pool.query(
+    const existingUser = await db.query(
       'SELECT id FROM users WHERE email = $1',
       [email.toLowerCase().trim()]
     );
@@ -31,7 +31,7 @@ export const postRegister = async (req, res, next) => {
 
     // 2. Hash password and insert new standard user
     const hashedPassword = await bcrypt.hash(password, 10);
-    const result = await pool.query(
+    const result = await db.query(
       `INSERT INTO users (name, email, password_hash, role)
        VALUES ($1, $2, $3, 'user')
        RETURNING id, name, email, role`,
@@ -63,7 +63,7 @@ export const postLogin = async (req, res, next) => {
   const { email, password } = req.body;
 
   try {
-    const result = await pool.query(
+    const result = await db.query(
       'SELECT id, name, email, password_hash, role FROM users WHERE email = $1',
       [email.toLowerCase().trim()]
     );
